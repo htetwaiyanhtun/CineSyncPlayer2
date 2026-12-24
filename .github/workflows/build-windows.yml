@@ -35,10 +35,22 @@ jobs:
       - name: Download FFmpeg (GPL with libass for Myanmar hardsub export)
         shell: pwsh
         run: |
-          $url = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip"
+          $url = $null
+          try {
+            $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/BtbN/FFmpeg-Builds/releases/latest" -Headers @{ "User-Agent" = "CineSyncPlayer-Build" }
+            $asset = $rel.assets | Where-Object { $_.name -match "win64-gpl\.zip$" -and $_.name -notmatch "shared" } | Select-Object -First 1
+            if ($asset) { $url = $asset.browser_download_url }
+          } catch {
+            Write-Host "GitHub API lookup failed, using gyan.dev fallback..."
+          }
+          if (-not $url) {
+            $url = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip"
+          }
+          Write-Host "Downloading FFmpeg from: $url"
           Invoke-WebRequest -Uri $url -OutFile "ffmpeg.zip"
           Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg_tmp" -Force
           $ffmpegExe = Get-ChildItem -Path "ffmpeg_tmp" -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1
+          if (-not $ffmpegExe) { throw "ffmpeg.exe not found inside archive" }
           New-Item -ItemType Directory -Force -Path "bundled_bin" | Out-Null
           Copy-Item $ffmpegExe.FullName -Destination "bundled_bin/ffmpeg.exe" -Force
 
