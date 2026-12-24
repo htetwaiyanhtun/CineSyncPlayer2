@@ -52,6 +52,13 @@ jobs:
             --windowed `
             --name CineSyncPlayer `
             --paths "$srcDir" `
+            --exclude-module PySide6.QtWebEngineCore `
+            --exclude-module PySide6.QtWebEngineWidgets `
+            --exclude-module PySide6.QtQuick `
+            --exclude-module PySide6.QtQml `
+            --exclude-module PySide6.Qt3DCore `
+            --exclude-module PySide6.QtDesigner `
+            --exclude-module PySide6.QtPdf `
             --collect-all faster_whisper `
             --collect-all ctranslate2 `
             --collect-all tokenizers `
@@ -62,14 +69,8 @@ jobs:
           New-Item -ItemType Directory -Force -Path "dist/CineSyncPlayer/bin" | Out-Null
           Copy-Item "bundled_bin/ffmpeg.exe" -Destination "dist/CineSyncPlayer/bin/ffmpeg.exe" -Force
 
-      - name: Zip Portable Windows App
-        shell: pwsh
-        run: |
-          Compress-Archive -Path "dist/CineSyncPlayer/*" -DestinationPath "CineSyncPlayer_Windows_Portable.zip" -Force
-
       - name: Upload Windows Portable Artifact
         uses: actions/upload-artifact@v4
         with:
           name: CineSyncPlayer-Windows-Portable
-          path: CineSyncPlayer_Windows_Portable.zip
-          
+          path: dist/CineSyncPlayer/
